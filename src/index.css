@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-color: #c4befc;
+  --accent-ink: #1e1466;
+  --card-opacity: 0.72;
+  --card-blur: 20px;
+  --bg-overlay: 0.56;
+}
+body { font-family: 'Instrument Sans', system-ui, sans-serif; @apply bg-[#101019] text-slate-100; }
+
+@layer components {
+  .glass {
+    background: rgb(30 28 40 / var(--card-opacity));
+    backdrop-filter: blur(var(--card-blur));
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .btn { @apply rounded-full px-4 py-2 text-sm font-medium transition active:scale-95 hover:brightness-125; }
+  .btn-accent { background: var(--accent-color); color: var(--accent-ink); }
+  .field { @apply rounded-md bg-black/30 border border-white/10 px-3 py-1.5 text-sm outline-none focus:border-accent; }
+}
+.clock { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

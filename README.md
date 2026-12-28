@@ -1,2 +1,11 @@
-# Pomodoro-Tool
-Un proyecto con una página web de demostración que pretende ayudar a estudiantes a estudiar con el método de pomodoro, incluyendo integración con youtube, notas rápidas y tasks para hacer
+# Pomodoro Tool
+
+```bash
+npm install
+npm run dev
+```
+
+Fondo: coloca tu imagen en `public/backgrounds/estudio.jpg` (si no existe se muestra un degradado).
+
+## Pendiente (etapa 2)
+YouTubePlayer + estaciones, CustomizationDrawer, BrainDumpModal, AuthModal y menú de cuenta.
