@@ -1,37 +1,65 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { YouTubePlayer } from '../features/music';
+import { BrainDumpModal } from '../features/notes';
+import { CustomizationDrawer } from '../features/theme';
+import { useEscape } from '../shared/hooks/useEscape';
 import { Timer } from '../features/pomodoro';
 import { TaskPanel } from '../features/tasks';
 import { useApp } from '../shared/context/AppContext';
 import Header from './components/Header';
 
 export default function App() {
-  const { config, timer } = useApp();
+  const { config } = useApp();
   const [zen, setZen] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setZen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  const [customizing, setCustomizing] = useState(false);
+  useEscape(useCallback(() => setZen(false), []), zen && !customizing);
 
-  const shade = `rgb(8 8 16 / calc(var(--bg-overlay) + ${timer.mode === 'focus' ? 0 : -0.12}))`;
+  const shade = 'rgb(var(--primary-rgb) / var(--bg-overlay))';
 
   return (
     <div
-      className="flex min-h-screen flex-col gap-6 bg-cover bg-center p-4 md:p-6"
+      className="relative flex min-h-dvh flex-col gap-3 overflow-x-hidden bg-cover bg-center p-4 md:px-6 md:py-4 lg:h-dvh lg:overflow-hidden"
       style={{
-        backgroundImage: `linear-gradient(${shade}, ${shade}), url("${config.theme.background}"), linear-gradient(160deg, #1b2038, #3a2a35)`,
+        backgroundImage: `linear-gradient(${shade}, ${shade}), url("${config.theme.background}"), linear-gradient(160deg, var(--primary-color), #3a2a35)`,
       }}
     >
-      <Header zen={zen} onToggleZen={() => setZen((v) => !v)} />
-      <main
-        className={`mx-auto grid w-full max-w-5xl flex-1 items-center justify-items-center gap-8 ${
-          zen ? '' : 'lg:grid-cols-[1fr_24rem]'
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-10 bg-black/55 backdrop-blur-[2px] transition-opacity duration-500 ease-in-out ${
+          zen ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      <Header zen={zen} onToggleZen={() => setZen((v) => !v)} onCustomize={() => setCustomizing(true)} />
+      <main className="relative z-20 grid min-h-0 w-full flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="justify-self-center lg:justify-self-start lg:pl-4">
+          <BrainDumpModal hidden={zen} />
+        </div>
+        <div className="justify-self-center transition-all duration-500 ease-in-out">
+          <Timer zen={zen} />
+        </div>
+        <div
+          aria-hidden={zen}
+          className={`w-full max-w-sm justify-self-center transition-all duration-500 ease-in-out lg:justify-self-end ${
+            zen
+              ? 'pointer-events-none translate-x-10 scale-95 opacity-0'
+              : 'pointer-events-auto translate-x-0 scale-100 opacity-100'
+          }`}
+        >
+          <TaskPanel />
+        </div>
+      </main>
+      <div
+        aria-hidden={zen}
+        className={`relative z-20 shrink-0 transition-all duration-500 ease-in-out ${
+          zen
+            ? 'pointer-events-none translate-y-6 scale-95 opacity-0'
+            : 'pointer-events-auto translate-y-0 scale-100 opacity-100'
         }`}
       >
-        <Timer />
-        {!zen && <TaskPanel />}
-      </main>
+        <YouTubePlayer />
+      </div>
+      <CustomizationDrawer open={customizing} onClose={() => setCustomizing(false)} />
     </div>
   );
 }

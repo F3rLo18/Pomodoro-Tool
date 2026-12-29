@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle } from 'lucide-react';
 import { MODES } from '../data/pomodoroDefaults';
 import { formatTime } from '../hooks/usePomodoro';
@@ -18,7 +19,7 @@ export default function ActiveTimerAlert({ activeMode, activeSeconds, pendingMod
 
   if (!pendingMode || !activeMode) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
       role="alertdialog"
@@ -56,6 +57,7 @@ export default function ActiveTimerAlert({ activeMode, activeSeconds, pendingMod
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

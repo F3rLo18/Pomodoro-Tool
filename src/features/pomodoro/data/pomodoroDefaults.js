@@ -1,12 +1,10 @@
 export const MODES = {
-  focus: { label: 'Enfoque', title: 'Sesión de enfoque' },
-  short: { label: 'Descanso corto', title: 'Descanso corto' },
-  long: { label: 'Descanso largo', title: 'Descanso largo' },
+  focus: { label: 'Estudio', title: 'Sesión de estudio' },
+  break: { label: 'Descanso', title: 'Tiempo de descanso' },
 };
 
 export const DEFAULT_POMODORO_CONFIG = {
-  durations: { focus: 25, short: 5, long: 15 },
-  longEvery: 4,
+  durations: { focus: 25, break: 5 },
   dailyGoal: 6,
   autoStartBreaks: true,
   autoStartFocus: false,
