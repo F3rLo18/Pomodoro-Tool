@@ -3,24 +3,81 @@
 @tailwind utilities;
 
 :root {
+  --primary-color: #1e1c28;
+  --primary-rgb: 30 28 40;
+  --primary-ink: #f1f5f9;
+  --primary-border: #6b6a7a;
   --accent-color: #c4befc;
+  --accent-rgb: 196 190 252;
   --accent-ink: #1e1466;
+  --accent-border: #7b73b8;
   --card-opacity: 0.72;
   --card-blur: 20px;
   --bg-overlay: 0.56;
 }
-body { font-family: 'Instrument Sans', system-ui, sans-serif; @apply bg-[#101019] text-slate-100; }
+body {
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  background-color: var(--primary-color);
+  color: var(--primary-ink);
+}
 
 @layer components {
   .glass {
-    background: rgb(30 28 40 / var(--card-opacity));
+    background: rgb(var(--primary-rgb) / var(--card-opacity));
     backdrop-filter: blur(var(--card-blur));
-    border: 1px solid rgb(255 255 255 / 0.08);
+    border: 1.5px solid var(--primary-border);
+    color: var(--primary-ink);
   }
-  .btn { @apply rounded-full px-4 py-2 text-sm font-medium transition active:scale-95 hover:brightness-125; }
-  .btn-accent { background: var(--accent-color); color: var(--accent-ink); }
-  .field { @apply rounded-md bg-black/30 border border-white/10 px-3 py-1.5 text-sm outline-none focus:border-accent; }
+  .btn {
+    @apply rounded-full px-4 py-2 text-sm font-medium transition active:scale-95 hover:brightness-125;
+    border: 1.5px solid var(--primary-border);
+  }
+  .btn-accent {
+    background: var(--accent-color);
+    color: var(--accent-ink);
+    border: 1.5px solid var(--accent-border);
+  }
+  .mode-tab {
+    @apply rounded-full px-4 py-2 text-sm font-medium active:scale-95;
+    border: none;
+    background: transparent;
+    transition: background-color 250ms ease-out, color 250ms ease-out, transform 150ms ease-out;
+  }
+  .mode-tab:hover {
+    background: rgb(var(--accent-rgb) / 0.28);
+  }
+  .mode-tab-active,
+  .mode-tab-active:hover {
+    background: var(--accent-color);
+    color: var(--accent-ink);
+  }
+  .field {
+    @apply rounded-md bg-black/30 px-3 py-1.5 text-sm outline-none focus:border-accent;
+    border: 1.5px solid var(--primary-border);
+  }
 }
 .clock { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-border) transparent;
+  scrollbar-gutter: stable;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--primary-border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-color);
+}
 :focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
