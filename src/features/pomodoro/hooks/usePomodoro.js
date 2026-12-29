@@ -21,8 +21,15 @@ const playBell = () => {
   });
 };
 
-export const formatTime = (s) =>
-  `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+export const formatTime = (s) => {
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
 
 export function usePomodoro(settings, completedToday, onFocusComplete) {
   const [viewedMode, setViewedMode] = useState('focus');
@@ -34,25 +41,37 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
   const isActiveRunning = endAt !== null;
   const isViewingActive = activeMode === viewedMode;
 
-  const viewedTotal = settings.durations[viewedMode] * 60000;
-  const activeTotal = activeMode ? settings.durations[activeMode] * 60000 : viewedTotal;
+  const durationMsFor = useCallback(
+    (m) => {
+      if (m === 'focus' && typeof settings.focusSeconds === 'number' && settings.focusSeconds > 0) {
+        return settings.focusSeconds * 1000;
+      }
+      if (m === 'break' && typeof settings.breakSeconds === 'number' && settings.breakSeconds > 0) {
+        return settings.breakSeconds * 1000;
+      }
+      return (settings.durations[m] ?? (m === 'break' ? settings.durations.short ?? 5 : 25)) * 60000;
+    },
+    [settings.durations, settings.focusSeconds, settings.breakSeconds],
+  );
+
+  const viewedTotal = durationMsFor(viewedMode);
+  const activeTotal = activeMode ? durationMsFor(activeMode) : viewedTotal;
   const activeRemaining = activeMode ? (left ?? activeTotal) : viewedTotal;
   const activeSeconds = Math.ceil(activeRemaining / 1000);
 
   const displayedRemaining = isViewingActive ? activeRemaining : viewedTotal;
   const seconds = Math.ceil(displayedRemaining / 1000);
-  const progress = displayedRemaining / viewedTotal;
+  const progress = Math.min(1, displayedRemaining / viewedTotal);
   const running = isViewingActive && isActiveRunning;
 
   const select = useCallback((next) => {
     setViewedMode(next);
   }, []);
 
-  const getNextMode = (fromMode, count) =>
-    fromMode !== 'focus' ? 'focus' : count % settings.longEvery === 0 ? 'long' : 'short';
+  const getNextMode = (fromMode) => (fromMode === 'focus' ? 'break' : 'focus');
 
   const startModeNow = useCallback((targetMode, customRemainingMs = null) => {
-    const durationMs = customRemainingMs ?? settings.durations[targetMode] * 60000;
+    const durationMs = customRemainingMs ?? durationMsFor(targetMode);
     unlockAudio();
     if (window.Notification?.permission === 'default') Notification.requestPermission();
     setPendingStartMode(null);
@@ -60,12 +79,11 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
     setActiveMode(targetMode);
     setLeft(durationMs);
     setEndAt(Date.now() + durationMs);
-  }, [settings.durations]);
+  }, [durationMsFor]);
 
   const finish = () => {
     const finishedMode = activeMode ?? viewedMode;
-    const count = completedToday + (finishedMode === 'focus' ? 1 : 0);
-    const next = getNextMode(finishedMode, count);
+    const next = getNextMode(finishedMode);
     if (finishedMode === 'focus') onFocusComplete();
     if (settings.sound) playBell();
     if (window.Notification?.permission === 'granted') {
@@ -75,7 +93,7 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
     setPendingStartMode(null);
     setViewedMode(next);
     if (autoStart) {
-      const nextTotal = settings.durations[next] * 60000;
+      const nextTotal = durationMsFor(next);
       setActiveMode(next);
       setLeft(nextTotal);
       setEndAt(Date.now() + nextTotal);
@@ -104,8 +122,8 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
     const titleMode = activeMode ?? viewedMode;
     const titleSeconds = activeMode ? activeSeconds : seconds;
     document.title = settings.showInTitle
-      ? `${formatTime(titleSeconds)} - ${MODES[titleMode].label}`
-      : 'Pomodoro Tool';
+      ? `Pomodoro · ${formatTime(titleSeconds)} · ${MODES[titleMode].label}`
+      : `Pomodoro · ${MODES[titleMode].label}`;
   }, [activeMode, activeSeconds, viewedMode, seconds, settings.showInTitle]);
 
   const toggle = () => {
@@ -140,13 +158,29 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
 
   const skip = () => {
     const baseMode = activeMode ?? viewedMode;
-    const next = getNextMode(baseMode, completedToday);
+    const next = getNextMode(baseMode);
     setPendingStartMode(null);
     setActiveMode(null);
     setLeft(null);
     setEndAt(null);
     setViewedMode(next);
   };
+
+  const addBreakTime = useCallback((extraMs = 5 * 60000) => {
+    if (activeMode !== 'break') return;
+    const maxMs = durationMsFor('break');
+    if (endAt !== null) {
+      const currentMs = Math.max(0, endAt - Date.now());
+      if (currentMs >= maxMs) return;
+      const nextMs = Math.min(maxMs, currentMs + extraMs);
+      setLeft(nextMs);
+      setEndAt(Date.now() + nextMs);
+      return;
+    }
+    if (left !== null && left < maxMs) {
+      setLeft(Math.min(maxMs, left + extraMs));
+    }
+  }, [activeMode, durationMsFor, endAt, left]);
 
   return {
     mode: viewedMode,
@@ -161,6 +195,7 @@ export function usePomodoro(settings, completedToday, onFocusComplete) {
     toggle,
     confirmPendingStart,
     cancelPendingStart,
+    addBreakTime,
     reset,
     skip,
   };
