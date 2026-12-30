@@ -94,19 +94,19 @@ export default function YouTubePlayer() {
   };
 
   return (
-    <div className="relative w-full max-w-sm">
+    <div className="relative w-full lg:max-w-sm">
       <div ref={player.containerRef} className="pointer-events-none fixed -left-[999px] top-0" aria-hidden="true" />
 
       <div
         ref={menuRef}
         aria-hidden={!open}
-        className={`glass absolute bottom-full left-0 z-30 mb-2 w-full max-w-sm origin-bottom-left overflow-hidden rounded-2xl text-sm transition-all duration-300 ease-out ${
+        className={`glass absolute inset-x-0 bottom-full z-30 mb-2 w-full origin-bottom overflow-hidden rounded-2xl text-sm shadow-2xl transition-all duration-300 ease-out lg:left-0 lg:right-auto lg:max-w-sm lg:origin-bottom-left ${
           open
             ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none translate-y-2 scale-95 opacity-0'
         }`}
       >
-        <div ref={scrollRef} className="custom-scroll max-h-[52vh] overflow-y-auto p-3.5 pr-2">
+        <div ref={scrollRef} className="custom-scroll max-h-[58dvh] overflow-y-auto p-3.5 pr-2 lg:max-h-[52vh]">
           <div className="mb-2 flex justify-between font-semibold">
             Playlist
             <button aria-label="Cerrar" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><X size={16} /></button>
@@ -185,55 +185,54 @@ export default function YouTubePlayer() {
         </div>
       </div>
 
-      <div className="glass flex flex-col gap-2.5 rounded-2xl px-4 py-3 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate font-medium">{current ? current.name : 'Sin estación'}</p>
-            <p className="truncate text-xs text-slate-400" aria-live="polite">
-              {player.error || (current ? 'YouTube Ambiental' : 'Agrega o importa música')}
-            </p>
-          </div>
+      <div className="glass grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-3 lg:gap-y-2.5 lg:px-4 lg:py-3">
+        <div className="min-w-0 leading-tight lg:col-start-1 lg:row-start-1">
+          <p className="truncate text-xs font-medium sm:text-sm">{current ? current.name : 'Sin estación'}</p>
+          <p className="truncate text-[11px] text-slate-400 lg:text-xs" aria-live="polite">
+            {player.error || (current ? 'YouTube Ambiental' : 'Agrega o importa música')}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 lg:col-start-1 lg:row-start-2 lg:gap-2.5">
+          <button aria-label="Anterior" disabled={all.length === 0} onClick={() => step(-1)}>
+            <SkipBack size={16} />
+          </button>
           <button
-            ref={toggleBtnRef}
-            className={`btn flex shrink-0 items-center gap-1.5 !px-3 !py-1.5 text-xs transition-all duration-300 ease-out ${
-              open ? 'btn-accent' : ''
-            }`}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
+            className="btn btn-accent flex h-9 w-9 items-center justify-center !p-0 lg:h-auto lg:w-auto lg:!p-2"
+            aria-label={player.playing ? 'Pausar música' : 'Reproducir música'}
+            disabled={!player.ready || !current}
+            onClick={player.playing ? player.pause : player.play}
           >
-            <ListMusic size={14} />Mi música
+            {player.playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <button aria-label="Siguiente" disabled={all.length === 0} onClick={() => step(1)}>
+            <SkipForward size={16} />
           </button>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <button aria-label="Anterior" disabled={all.length === 0} onClick={() => step(-1)}>
-              <SkipBack size={16} />
-            </button>
-            <button
-              className="btn btn-accent !p-2"
-              aria-label={player.playing ? 'Pausar música' : 'Reproducir música'}
-              disabled={!player.ready || !current}
-              onClick={player.playing ? player.pause : player.play}
-            >
-              {player.playing ? <Pause size={16} /> : <Play size={16} />}
-            </button>
-            <button aria-label="Siguiente" disabled={all.length === 0} onClick={() => step(1)}>
-              <SkipForward size={16} />
-            </button>
-          </div>
-          <div className="flex items-center gap-2">
-            <Volume2 size={15} />
-            <input
-              type="range"
-              min="0"
-              max="100"
-              aria-label="Volumen"
-              className="w-24 accent-[var(--accent-color)]"
-              value={music.volume}
-              onChange={(e) => patch({ volume: Number(e.target.value) })}
-            />
-          </div>
+
+        <div className="hidden items-center justify-end gap-2 lg:col-start-2 lg:row-start-2 lg:flex">
+          <Volume2 size={15} />
+          <input
+            type="range"
+            min="0"
+            max="100"
+            aria-label="Volumen"
+            className="w-24 accent-[var(--accent-color)]"
+            value={music.volume}
+            onChange={(e) => patch({ volume: Number(e.target.value) })}
+          />
         </div>
+
+        <button
+          ref={toggleBtnRef}
+          className={`btn flex shrink-0 items-center justify-self-end gap-1.5 !px-3 !py-1.5 text-xs transition-all duration-300 ease-out lg:col-start-2 lg:row-start-1 ${
+            open ? 'btn-accent' : ''
+          }`}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <ListMusic size={14} />Mi música
+        </button>
       </div>
     </div>
   );

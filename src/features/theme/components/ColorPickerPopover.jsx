@@ -151,7 +151,7 @@ export default function ColorPickerPopover({ value, onChange, label }) {
         aria-expanded={open}
         title={label}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 shadow-sm transition hover:scale-105"
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 shadow-sm transition hover:scale-105 md:h-6 md:w-6"
         style={{
           background: 'conic-gradient(#f43f5e, #f59e0b, #10b981, #06b6d4, #8b5cf6, #f43f5e)',
         }}
