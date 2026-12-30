@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & build output
+node_modules
+dist
+dist-ssr
+coverage
+.vite
+.cache
+.eslintcache
+*.local
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Archives & temporary backups
+*.zip
+*.tar.gz
+*.bak
+
+# Local agent skills, database schema & external snippets
+.agents/
+skills-lock.json
+supabase/
+*.sql
+paypal.html
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
