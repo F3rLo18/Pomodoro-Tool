@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Target, Coffee, Pencil } from 'lucide-react';
+import { Target, Coffee, Pencil, StickyNote } from 'lucide-react';
 import { useApp } from '../../../shared/context/AppContext';
 import { MODES } from '../data/pomodoroDefaults';
 import { BREAK_TIPS } from '../data/breakTips';
@@ -10,7 +10,7 @@ import StudyDurationPopover from './StudyDurationPopover';
 const RADIUS = 126;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-export default function Timer({ zen = false }) {
+export default function Timer({ zen = false, onOpenNotes }) {
   const { config, setConfig, timer, activeTask, completedToday } = useApp();
   const [editingDuration, setEditingDuration] = useState(false);
   const editDurationBtnRef = useRef(null);
@@ -90,7 +90,7 @@ export default function Timer({ zen = false }) {
       </nav>
 
       <div className="relative flex items-center justify-center">
-        <div className="glass relative grid aspect-square w-[min(15.5rem,72vw)] place-items-center rounded-full">
+        <div className="glass relative grid aspect-square w-[min(14.5rem,64vw)] place-items-center rounded-full sm:w-[min(15.5rem,72vw)]">
           <svg viewBox="0 0 272 272" className="absolute inset-0 -rotate-90" aria-hidden="true">
             <circle cx="136" cy="136" r={RADIUS} fill="none" strokeWidth="4" className="stroke-white/10" />
             <circle
@@ -106,8 +106,8 @@ export default function Timer({ zen = false }) {
             />
           </svg>
           <div className="text-center">
-            <p className="text-sm text-slate-400">{MODES[mode].title}</p>
-            <p className={`clock font-semibold ${seconds >= 3600 ? 'text-4xl' : 'text-6xl'}`} role="timer">
+            <p className="text-xs text-slate-400 sm:text-sm">{MODES[mode].title}</p>
+            <p className={`clock font-semibold ${seconds >= 3600 ? 'text-3xl sm:text-4xl' : 'text-5xl sm:text-6xl'}`} role="timer">
               {formatTime(seconds)}
             </p>
             <p className="text-xs text-slate-400">Ciclo #{completedToday + 1} en curso</p>
@@ -121,14 +121,14 @@ export default function Timer({ zen = false }) {
           aria-label="Añadir 5 minutos al descanso"
           title="Añadir 5 minutos hasta el máximo configurado"
           onClick={() => timer.addBreakTime(5 * 60000)}
-          className={`glass clock absolute left-full top-1/2 ml-3 flex h-16 w-16 -translate-y-1/2 flex-col items-center justify-center rounded-full leading-tight transition-all duration-300 ease-out hover:border-accent hover:text-accent active:scale-95 ${
+          className={`glass clock absolute left-full top-1/2 ml-1.5 flex h-12 w-12 -translate-y-1/2 flex-col items-center justify-center rounded-full leading-tight transition-all duration-300 ease-out hover:border-accent hover:text-accent active:scale-95 sm:ml-3 sm:h-16 sm:w-16 ${
             showAddBreakCircle
               ? 'pointer-events-auto scale-100 opacity-100'
               : 'pointer-events-none scale-90 opacity-0'
           }`}
         >
-          <span className="text-xs font-semibold">+5:00</span>
-          <span className="text-[10px] opacity-80">mins</span>
+          <span className="text-[11px] font-semibold sm:text-xs">+5:00</span>
+          <span className="text-[9px] opacity-80 sm:text-[10px]">mins</span>
         </button>
       </div>
 
@@ -148,25 +148,25 @@ export default function Timer({ zen = false }) {
         </p>
       )}
 
-      <div aria-hidden={zen} className={`flex gap-2 transition-all duration-500 ease-in-out ${hideInZen}`}>
+      <div aria-hidden={zen} className={`flex flex-wrap items-center justify-center gap-2 transition-all duration-500 ease-in-out ${hideInZen}`}>
         <button
           type="button"
           tabIndex={zen ? -1 : 0}
-          className={`btn glass ${isViewingInactiveTab ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`btn glass whitespace-nowrap ${isViewingInactiveTab ? 'cursor-not-allowed opacity-50' : ''}`}
           disabled={isViewingInactiveTab}
           onClick={timer.reset}
         >
           Reiniciar
         </button>
-        <button type="button" tabIndex={zen ? -1 : 0} className="btn btn-accent px-7" onClick={timer.toggle}>
+        <button type="button" tabIndex={zen ? -1 : 0} className="btn btn-accent whitespace-nowrap px-7" onClick={timer.toggle}>
           {running ? 'Pausar' : 'Iniciar'}
         </button>
-        <button type="button" tabIndex={zen ? -1 : 0} className="btn glass" onClick={timer.skip}>
+        <button type="button" tabIndex={zen ? -1 : 0} className="btn glass whitespace-nowrap" onClick={timer.skip}>
           Saltar ciclo
         </button>
       </div>
 
-      <div className="flex min-h-[5.25rem] w-full max-w-md flex-col items-center justify-start gap-2">
+      <div className="flex w-full max-w-md flex-col items-center justify-start gap-2.5 lg:min-h-[5.25rem] lg:gap-2">
         {mode === 'break' && (
           <p
             aria-hidden={zen}
@@ -178,22 +178,42 @@ export default function Timer({ zen = false }) {
             <span>{BREAK_TIPS[completedToday % BREAK_TIPS.length]}</span>
           </p>
         )}
-        <button
-          ref={editDurationBtnRef}
-          type="button"
-          tabIndex={zen ? -1 : 0}
-          aria-hidden={zen}
-          aria-expanded={editingDuration}
-          onClick={() => setEditingDuration((o) => !o)}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-all duration-300 ${
-            zen
-              ? 'pointer-events-none scale-95 opacity-0'
-              : 'pointer-events-auto scale-100 opacity-70 hover:text-accent hover:opacity-100'
-          }`}
-        >
-          <Pencil size={13} />
-          <span>Editar duración</span>
-        </button>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            ref={editDurationBtnRef}
+            type="button"
+            tabIndex={zen ? -1 : 0}
+            aria-hidden={zen}
+            aria-expanded={editingDuration}
+            onClick={() => setEditingDuration((o) => !o)}
+            className={`btn glass inline-flex items-center gap-1.5 !px-3.5 !py-1.5 text-xs transition-all duration-300 lg:!border-0 lg:!bg-transparent lg:!px-3 lg:!py-1 lg:backdrop-blur-none ${
+              zen
+                ? 'pointer-events-none scale-95 opacity-0'
+                : 'pointer-events-auto scale-100 opacity-95 hover:text-accent lg:opacity-70 lg:hover:opacity-100'
+            }`}
+          >
+            <Pencil size={13} />
+            <span>Editar duración</span>
+          </button>
+
+          {onOpenNotes && (
+            <button
+              type="button"
+              tabIndex={zen ? -1 : 0}
+              aria-hidden={zen}
+              onClick={onOpenNotes}
+              className={`btn glass inline-flex items-center gap-1.5 !px-3.5 !py-1.5 text-xs transition-all duration-300 lg:hidden ${
+                zen
+                  ? 'pointer-events-none scale-95 opacity-0'
+                  : 'pointer-events-auto scale-100 opacity-95 hover:text-accent'
+              }`}
+            >
+              <StickyNote size={13} />
+              <span>Notas rápidas</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <StudyDurationPopover

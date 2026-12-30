@@ -174,13 +174,14 @@ export default function CustomizationDrawer({ open, onClose }) {
       ref={drawerRef}
       aria-hidden={!open}
       aria-label="Personalizar espacio"
-      className={`glass fixed inset-y-0 right-0 z-40 flex w-full max-w-xs flex-col overflow-hidden rounded-l-2xl text-sm shadow-2xl transition-all duration-300 ease-out ${
+      className={`glass fixed inset-x-0 bottom-0 z-40 flex max-h-[82dvh] w-full flex-col overflow-hidden rounded-t-3xl pb-[env(safe-area-inset-bottom)] text-sm shadow-2xl transition-all duration-300 ease-out md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:max-w-xs md:rounded-l-2xl md:rounded-tr-none md:pb-0 ${
         open
-          ? 'pointer-events-auto translate-x-0 opacity-100'
-          : 'pointer-events-none translate-x-full opacity-0'
+          ? 'pointer-events-auto translate-y-0 opacity-100 md:translate-x-0'
+          : 'pointer-events-none translate-y-full opacity-0 md:translate-y-0 md:translate-x-full'
       }`}
     >
       <div className="custom-scroll flex-1 space-y-4 overflow-y-auto p-4 pr-2.5">
+        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-white/25 md:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between text-base font-semibold">
           Personalizar espacio
           <button type="button" tabIndex={tabIndex} aria-label="Cerrar" onClick={onClose}>
@@ -327,7 +328,7 @@ export default function CustomizationDrawer({ open, onClose }) {
                   tabIndex={tabIndex}
                   aria-label={`Color principal ${color}`}
                   style={{ background: color }}
-                  className={`h-6 w-6 rounded-full border border-white/20 ${
+                  className={`h-8 w-8 rounded-full border border-white/20 md:h-6 md:w-6 ${
                     primaryColor === color ? 'ring-2 ring-white' : ''
                   }`}
                   onClick={() => patch('theme', { primary: color })}
@@ -349,7 +350,7 @@ export default function CustomizationDrawer({ open, onClose }) {
                   tabIndex={tabIndex}
                   aria-label={`Acento ${color}`}
                   style={{ background: color }}
-                  className={`h-6 w-6 rounded-full ${theme.accent === color ? 'ring-2 ring-white' : ''}`}
+                  className={`h-8 w-8 rounded-full md:h-6 md:w-6 ${theme.accent === color ? 'ring-2 ring-white' : ''}`}
                   onClick={() => patch('theme', { accent: color })}
                 />
               ))}

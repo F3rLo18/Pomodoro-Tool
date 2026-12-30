@@ -12,15 +12,16 @@ import Header from './components/Header';
 export default function App() {
   const { config } = useApp();
   const [zen, setZen] = useState(false);
-
   const [customizing, setCustomizing] = useState(false);
+  const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+
   useEscape(useCallback(() => setZen(false), []), zen && !customizing);
 
   const shade = 'rgb(var(--primary-rgb) / var(--bg-overlay))';
 
   return (
     <div
-      className="relative flex min-h-dvh flex-col gap-3 overflow-x-hidden bg-cover bg-center p-4 md:px-6 md:py-4 lg:h-dvh lg:overflow-hidden"
+      className="relative flex min-h-dvh flex-col gap-3 overflow-x-hidden bg-cover bg-center p-3.5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:h-dvh lg:overflow-hidden lg:px-6 lg:py-4"
       style={{
         backgroundImage: `linear-gradient(${shade}, ${shade}), url("${config.theme.background}"), linear-gradient(160deg, var(--primary-color), #3a2a35)`,
       }}
@@ -32,16 +33,16 @@ export default function App() {
         }`}
       />
       <Header zen={zen} onToggleZen={() => setZen((v) => !v)} onCustomize={() => setCustomizing(true)} />
-      <main className="relative z-20 grid min-h-0 w-full flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-        <div className="justify-self-center lg:justify-self-start lg:pl-4">
+      <main className="relative z-20 grid min-h-0 w-full flex-1 grid-cols-1 items-center gap-5 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+        <div className="hidden lg:block lg:justify-self-start lg:pl-4">
           <BrainDumpModal hidden={zen} />
         </div>
-        <div className="justify-self-center transition-all duration-500 ease-in-out">
-          <Timer zen={zen} />
+        <div className="w-full max-w-md justify-self-center transition-all duration-500 ease-in-out lg:w-auto lg:max-w-none">
+          <Timer zen={zen} onOpenNotes={() => setMobileNotesOpen(true)} />
         </div>
         <div
           aria-hidden={zen}
-          className={`w-full max-w-sm justify-self-center transition-all duration-500 ease-in-out lg:justify-self-end ${
+          className={`w-full max-w-md justify-self-center transition-all duration-500 ease-in-out lg:max-w-sm lg:justify-self-end ${
             zen
               ? 'pointer-events-none translate-x-10 scale-95 opacity-0'
               : 'pointer-events-auto translate-x-0 scale-100 opacity-100'
@@ -49,18 +50,36 @@ export default function App() {
         >
           <TaskPanel />
         </div>
+        <div
+          aria-hidden={zen}
+          className={`flex justify-center pt-1 transition-all duration-500 ease-in-out lg:hidden ${
+            zen
+              ? 'pointer-events-none translate-y-4 scale-95 opacity-0'
+              : 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+          }`}
+        >
+          <DonateButton hidden={zen} />
+        </div>
       </main>
       <footer
         aria-hidden={zen}
-        className={`relative z-20 flex shrink-0 flex-wrap items-end justify-between gap-3 transition-all duration-500 ease-in-out ${
+        className={`fixed inset-x-3 bottom-3 z-30 pb-[env(safe-area-inset-bottom)] transition-all duration-500 ease-in-out lg:static lg:inset-auto lg:z-20 lg:flex lg:shrink-0 lg:flex-wrap lg:items-end lg:justify-between lg:gap-3 lg:pb-0 ${
           zen
             ? 'pointer-events-none translate-y-6 scale-95 opacity-0'
             : 'pointer-events-auto translate-y-0 scale-100 opacity-100'
         }`}
       >
         <YouTubePlayer />
-        <DonateButton hidden={zen} />
+        <div className="hidden lg:block">
+          <DonateButton hidden={zen} />
+        </div>
       </footer>
+      <BrainDumpModal
+        variant="mobile"
+        hidden={zen}
+        open={mobileNotesOpen}
+        onClose={() => setMobileNotesOpen(false)}
+      />
       <CustomizationDrawer open={customizing} onClose={() => setCustomizing(false)} />
     </div>
   );
