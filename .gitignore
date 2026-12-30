@@ -27,11 +27,12 @@ coverage
 *.tar.gz
 *.bak
 
-# Local agent skills & database schema
+# Local agent skills, database schema & external snippets
 .agents/
 skills-lock.json
 supabase/
 *.sql
+paypal.html
 
 # Editor & OS files
 .vscode/*
