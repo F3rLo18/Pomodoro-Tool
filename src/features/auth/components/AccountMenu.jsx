@@ -31,11 +31,11 @@ export default function AccountMenu() {
         ref={triggerRef}
         type="button"
         disabled={loading}
-        className="btn glass flex items-center gap-2 whitespace-nowrap transition-all duration-300 ease-out"
+        className="btn glass flex items-center gap-1.5 whitespace-nowrap !px-3 !py-1.5 text-xs transition-all duration-300 ease-out lg:gap-2 lg:!px-4 lg:!py-2 lg:text-sm"
         onClick={() => setOpen((o) => !o)}
       >
-        <User size={15} />
-        <span>{user ? user.name : 'Iniciar sesión'}</span>
+        <User size={15} className="shrink-0" />
+        <span className="max-w-[5.75rem] truncate lg:max-w-none">{user ? user.name : 'Iniciar sesión'}</span>
         {user && (
           <span
             title={syncMessage || 'Sesión activa'}
@@ -55,7 +55,7 @@ export default function AccountMenu() {
       <div
         ref={menuRef}
         aria-hidden={!(open && user)}
-        className={`glass absolute right-0 z-40 mt-2 w-64 origin-top-right space-y-2 overflow-hidden rounded-2xl p-3 text-sm shadow-2xl transition-all duration-300 ease-out ${
+        className={`glass absolute right-0 z-40 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right space-y-2 overflow-hidden rounded-2xl p-3 text-sm shadow-2xl transition-all duration-300 ease-out ${
           open && user
             ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none translate-y-2 scale-95 opacity-0'
