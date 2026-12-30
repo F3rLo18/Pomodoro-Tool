@@ -2,17 +2,69 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useEscape } from '../../../shared/hooks/useEscape';
+import { isSupabaseConfigured, supabase } from '../../../shared/services/supabaseClient';
 
-export default function AuthModal({ onClose, onLogin }) {
+const translateAuthError = (error) => {
+  const msg = (error?.message || '').toLowerCase();
+  if (msg.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.';
+  if (msg.includes('email not confirmed')) return 'Confirma tu correo electrónico antes de iniciar sesión.';
+  if (msg.includes('user already registered')) return 'Este correo ya está registrado. Inicia sesión.';
+  if (msg.includes('password should be at least')) return 'La contraseña debe tener al menos 6 caracteres.';
+  if (msg.includes('rate limit') || msg.includes('security purposes')) {
+    return 'Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.';
+  }
+  return error?.message || 'Ocurrió un error al autenticar.';
+};
+
+export default function AuthModal({ onClose }) {
   const [register, setRegister] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   useEscape(onClose);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    setError('');
+    setInfo('');
+
+    if (!isSupabaseConfigured || !supabase) {
+      setError('Faltan las variables de Supabase en el archivo .env.');
+      return;
+    }
+
     const data = new FormData(e.currentTarget);
-    const email = data.get('email');
-    onLogin({ email, name: data.get('name') || email.split('@')[0] });
-    onClose();
+    const email = String(data.get('email') || '').trim();
+    const password = String(data.get('password') || '');
+    const name = String(data.get('name') || '').trim() || email.split('@')[0];
+
+    setSubmitting(true);
+    try {
+      if (register) {
+        const { data: res, error: signUpErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name: name } },
+        });
+        if (signUpErr) throw signUpErr;
+        if (res.session) {
+          onClose();
+        } else {
+          setInfo(
+            '¡Cuenta creada! Revisa tu bandeja de entrada para confirmar tu correo y luego inicia sesión.',
+          );
+          setRegister(false);
+        }
+      } else {
+        const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInErr) throw signInErr;
+        onClose();
+      }
+    } catch (err) {
+      setError(translateAuthError(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return createPortal(
@@ -29,13 +81,36 @@ export default function AuthModal({ onClose, onLogin }) {
           <button type="button" aria-label="Cerrar" onClick={onClose}><X size={18} /></button>
         </div>
         <p className="text-slate-300">
-          Con una cuenta se sincronizarán tu apariencia, tareas y playlists. Por ahora es una demostración: nada sale de este navegador.
+          Sincroniza tu apariencia, fondos personalizados, tareas, notas rápidas y playlists en la nube para acceder desde cualquier dispositivo.
         </p>
-        {register && <input name="name" required className="field w-full" placeholder="Nombre" />}
-        <input name="email" type="email" required className="field w-full" placeholder="Correo" />
-        <input name="password" type="password" required minLength="6" className="field w-full" placeholder="Contraseña" />
-        <button className="btn btn-accent w-full">{register ? 'Crear cuenta' : 'Entrar'}</button>
-        <button type="button" className="w-full text-xs underline" onClick={() => setRegister(!register)}>
+        {register && (
+          <input name="name" required disabled={submitting} className="field w-full" placeholder="Nombre" />
+        )}
+        <input name="email" type="email" required disabled={submitting} className="field w-full" placeholder="Correo electrónico" />
+        <input
+          name="password"
+          type="password"
+          required
+          minLength="6"
+          disabled={submitting}
+          className="field w-full"
+          placeholder="Contraseña (mínimo 6 caracteres)"
+        />
+        {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+        {info && <p role="status" className="text-xs text-accent">{info}</p>}
+        <button type="submit" disabled={submitting} className="btn btn-accent w-full disabled:opacity-60">
+          {submitting ? 'Procesando...' : register ? 'Crear cuenta' : 'Entrar'}
+        </button>
+        <button
+          type="button"
+          disabled={submitting}
+          className="w-full text-xs underline opacity-80 hover:text-accent hover:opacity-100"
+          onClick={() => {
+            setError('');
+            setInfo('');
+            setRegister(!register);
+          }}
+        >
           {register ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}
         </button>
       </form>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trash2, Upload, X } from 'lucide-react';
 import { useApp } from '../../../shared/context/AppContext';
+import { useAuth } from '../../../shared/context/AuthContext';
 import { useEscape } from '../../../shared/hooks/useEscape';
 import { useLocalStorage } from '../../../shared/hooks/useLocalStorage';
 import { ACCENTS, BACKGROUNDS, PRIMARY_COLORS, SLIDERS } from '../data/appearanceOptions';
@@ -50,11 +51,13 @@ const compressImageFile = (file) =>
 
 export default function CustomizationDrawer({ open, onClose }) {
   const { config, setConfig } = useApp();
+  const { user, uploadBackgroundImage, deleteBackgroundImage } = useAuth();
   const { theme, pomodoro } = config;
   const primaryColor = theme.primary ?? DEFAULT_THEME_CONFIG.primary;
   const [customBackgrounds, setCustomBackgrounds] = useLocalStorage('customBackgrounds', []);
   const [tab, setTab] = useState('theme');
   const [urlError, setUrlError] = useState('');
+  const [uploadingBg, setUploadingBg] = useState(false);
   const drawerRef = useRef(null);
   const fileInputRef = useRef(null);
   useEscape(onClose, open);
@@ -118,10 +121,25 @@ export default function CustomizationDrawer({ open, onClose }) {
       setUrlError('Selecciona un archivo de imagen válido (JPG, PNG, WebP).');
       return;
     }
+    setUploadingBg(true);
     try {
       const dataUrl = await compressImageFile(file);
       const cleanName = file.name.replace(/\.[^.]+$/, '').trim() || `Mi fondo ${customBackgrounds.length + 1}`;
-      const newBg = { id: crypto.randomUUID(), name: cleanName, url: dataUrl };
+      const bgId = crypto.randomUUID();
+      let finalUrl = dataUrl;
+      let storagePath = null;
+
+      if (user) {
+        try {
+          const uploaded = await uploadBackgroundImage(bgId, dataUrl);
+          finalUrl = uploaded.url;
+          storagePath = uploaded.storagePath;
+        } catch {
+          // Si el bucket aún no se ha creado, guarda temporalmente en local y se migrará al sincronizar
+        }
+      }
+
+      const newBg = { id: bgId, name: cleanName, url: finalUrl, ...(storagePath ? { storagePath } : {}) };
       const nextList = [...customBackgrounds, newBg];
       try {
         localStorage.setItem('pomodoro-tool:customBackgrounds', JSON.stringify(nextList));
@@ -131,13 +149,18 @@ export default function CustomizationDrawer({ open, onClose }) {
       }
       setUrlError('');
       setCustomBackgrounds(nextList);
-      patch('theme', { background: dataUrl });
+      patch('theme', { background: finalUrl });
     } catch {
       setUrlError('No se pudo procesar la imagen seleccionada.');
+    } finally {
+      setUploadingBg(false);
     }
   };
 
   const removeCustomBackground = (bg) => {
+    if (bg.storagePath) {
+      deleteBackgroundImage(bg.storagePath);
+    }
     setCustomBackgrounds((list) => list.filter((item) => item.id !== bg.id));
     if (theme.background === bg.url) {
       patch('theme', { background: BACKGROUNDS[0].url });
@@ -283,10 +306,12 @@ export default function CustomizationDrawer({ open, onClose }) {
               <button
                 type="button"
                 tabIndex={tabIndex}
+                disabled={uploadingBg}
                 onClick={() => fileInputRef.current?.click()}
-                className="btn glass flex w-full items-center justify-center gap-2 text-xs"
+                className="btn glass flex w-full items-center justify-center gap-2 text-xs disabled:opacity-60"
               >
-                <Upload size={14} />Subir imagen desde tu equipo
+                <Upload size={14} />
+                {uploadingBg ? 'Subiendo imagen...' : 'Subir imagen desde tu equipo'}
               </button>
               {urlError && <p role="alert" className="text-xs text-red-300">{urlError}</p>}
             </div>
