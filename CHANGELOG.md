@@ -6,6 +6,28 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.1.0] - 2026-12-30
+
+Versión centrada en responsividad completa y experiencia móvil nativa para pantallas Android (`release/1.1.0`, PR #8), preservando intacta la vista de escritorio.
+
+### Agregado
+- **Visualización y experiencia móvil para Android:**
+  - Flujo vertical adaptativo sin desbordamiento horizontal (`overflow-x-hidden`) con soporte para áreas seguras del dispositivo (`viewport-fit=cover` y `env(safe-area-inset-bottom)`).
+  - Cabecera móvil compacta con acciones rápidas solo-ícono (*Personalizar* y *Modo concentración*), menú de cuenta acotado al ancho de pantalla y contador diario de pomodoros centrado.
+  - Barra de acciones rápidas bajo los controles del reloj en móvil agrupando **Editar duración** y **Notas rápidas** lado a lado.
+  - Variante móvil flotante centrada para **Notas rápidas** compartiendo estado en tiempo real con escritorio y sincronización en la nube.
+  - Conversión del panel **Personalizar espacio** en un *Bottom Sheet* deslizable desde abajo en pantallas móviles con indicador superior (*handle*) y selectores de color adaptados al tacto.
+  - Barra inferior fija de una sola fila para el reproductor musical en móvil (manteniendo una única instancia activa de YouTube sin cortes al redimensionar) y submenú **Playlist** desplegable a ancho completo sobre el reproductor.
+
+### Cambiado
+- Ajuste responsivo del diámetro del cronómetro y del subcírculo **`+5:00 mins`** en descansos para caber con holgura en pantallas estrechas desde `360px` sin provocar scroll lateral.
+- Etiqueta explícita **"Salir del modo concentración"** unificada tanto en móvil como en escritorio para mejorar la claridad al volver a la vista completa.
+
+### Eliminado
+- Limpieza de archivo de configuración huérfano (`eslint.config.js`) de la raíz del repositorio y refuerzo preventivo de exclusiones locales en `.gitignore`.
+
+---
+
 ## [1.0.0] - 2026-12-29
 
 Primera versión estable lista para despliegue público (`release/1.0.0`).
