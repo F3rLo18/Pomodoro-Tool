@@ -6,6 +6,7 @@ import { useEscape } from '../shared/hooks/useEscape';
 import { Timer } from '../features/pomodoro';
 import { TaskPanel } from '../features/tasks';
 import { useApp } from '../shared/context/AppContext';
+import DonateButton from './components/DonateButton';
 import Header from './components/Header';
 
 export default function App() {
@@ -49,16 +50,17 @@ export default function App() {
           <TaskPanel />
         </div>
       </main>
-      <div
+      <footer
         aria-hidden={zen}
-        className={`relative z-20 shrink-0 transition-all duration-500 ease-in-out ${
+        className={`relative z-20 flex shrink-0 flex-wrap items-end justify-between gap-3 transition-all duration-500 ease-in-out ${
           zen
             ? 'pointer-events-none translate-y-6 scale-95 opacity-0'
             : 'pointer-events-auto translate-y-0 scale-100 opacity-100'
         }`}
       >
         <YouTubePlayer />
-      </div>
+        <DonateButton hidden={zen} />
+      </footer>
       <CustomizationDrawer open={customizing} onClose={() => setCustomizing(false)} />
     </div>
   );
