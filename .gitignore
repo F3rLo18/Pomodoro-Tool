@@ -27,8 +27,11 @@ coverage
 *.tar.gz
 *.bak
 
-# Local agent skills & config
+# Local agent skills & database schema
 .agents/
+skills-lock.json
+supabase/
+*.sql
 
 # Editor & OS files
 .vscode/*

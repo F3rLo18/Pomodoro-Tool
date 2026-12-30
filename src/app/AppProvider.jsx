@@ -1,3 +1,4 @@
+import { AuthProvider } from '../features/auth';
 import { DEFAULT_POMODORO_CONFIG, usePomodoro, usePomodoroStats } from '../features/pomodoro';
 import { useTasks } from '../features/tasks';
 import { DEFAULT_THEME_CONFIG, useTheme } from '../features/theme';
@@ -24,8 +25,10 @@ export function AppProvider({ children }) {
   const timer = usePomodoro(config.pomodoro, completedToday, onFocusComplete);
 
   return (
-    <AppContext.Provider value={{ config, setConfig, tasks, activeTask, taskActions, completedToday, timer }}>
-      {children}
-    </AppContext.Provider>
+    <AuthProvider>
+      <AppContext.Provider value={{ config, setConfig, tasks, activeTask, taskActions, completedToday, timer }}>
+        {children}
+      </AppContext.Provider>
+    </AuthProvider>
   );
 }
