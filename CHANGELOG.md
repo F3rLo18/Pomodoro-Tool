@@ -6,6 +6,19 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.3.0] - 2027-01-01
+
+Versión centrada en la experiencia de bienvenida con un tour guiado interactivo para nuevos usuarios (`release/1.3.0`, PR #14).
+
+### Agregado
+- **Tour guiado interactivo de primer acceso** (`feature/userTour`, PR #14):
+  - Nuevo módulo independiente `src/features/onboarding/` con recorrido **Spotlight** animado de 7 pasos que ilumina en vivo cada sección principal de la interfaz (Cronómetro, Tareas de la sesión, Notas rápidas, Música ambiental, Personalización + Modo concentración y Sincronización en la nube).
+  - Detección automática de primer acceso por navegador/dispositivo en `localStorage` sin requerir cuenta ni modificar esquemas de base de datos.
+  - Nuevo botón discreto **`Guía de uso`** en la esquina superior izquierda (debajo de `Pomodoro Tool` y oculto en *Modo concentración*) para consultar el recorrido en cualquier momento.
+  - Adaptación completa tanto para escritorio como para pantallas móviles Android, con resolución automática del elemento visible por *breakpoint*, desplazamiento suave hacia cada objetivo, tarjeta explicativa acotada al viewport y navegación por botones o teclado (`←`, `→` y `Escape`).
+
+---
+
 ## [1.2.0] - 2027-01-01
 
 Versión enfocada en posicionamiento en buscadores (SEO), previsualizaciones enriquecidas al compartir enlaces e indexación en Google Search Console (`release/1.2.0`, PR #11).
