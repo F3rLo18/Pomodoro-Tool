@@ -6,6 +6,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [1.2.0] - 2027-01-01
+
+Versión enfocada en posicionamiento en buscadores (SEO), previsualizaciones enriquecidas al compartir enlaces e indexación en Google Search Console (`release/1.2.0`, PR #11).
+
+### Agregado
+- **Optimización SEO técnica y descubrimiento web** (`feature/mejoras-seo`, PR #11):
+  - Metadatos completos en `index.html` (`description`, `robots`, URL `canonical`, `theme-color`, `color-scheme`, `preconnect` para fuentes y bloque semántico `<noscript>` para rastreadores sin JavaScript).
+  - Datos estructurados **JSON-LD (`Schema.org` — `WebApplication`)** describiendo formalmente la aplicación y sus funcionalidades en español.
+  - Tarjetas sociales **Open Graph (`og:*`)** y **Twitter/X Cards** acompañadas de imagen de vista previa dedicada en `1200×630` (`public/og-image.png`).
+  - Archivos `public/robots.txt`, `public/sitemap.xml` y manifiesto web `public/site.webmanifest`.
+  - Etiqueta de verificación de propiedad para indexación en **Google Search Console**.
+
+### Cambiado
+- Mejoras de accesibilidad semántica (`aria-label` en navegación de modos) y carga diferida (`loading="lazy"`) en miniaturas de fondos dentro del panel de personalización.
+
+---
+
 ## [1.1.0] - 2026-12-30
 
 Versión centrada en responsividad completa y experiencia móvil nativa para pantallas Android (`release/1.1.0`, PR #8), preservando intacta la vista de escritorio.

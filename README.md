@@ -1,6 +1,8 @@
 # Pomodoro Tool
 
-Aplicación web minimalista e interactiva de productividad basada en la técnica Pomodoro, diseñada para estudiar o trabajar sin distracciones en una sola vista, con ambiente musical integrado, gestión de tareas, notas rápidas, personalización visual completa y sincronización opcional en la nube.
+Aplicación web minimalista e interactiva de productividad basada en la técnica Pomodoro, diseñada para estudiar o trabajar sin distracciones en una sola vista, con ambiente musical integrado, gestión de tareas, notas rápidas, personalización visual completa, diseño responsivo para Android y sincronización opcional en la nube.
+
+🌐 **Probar aplicación en vivo:** [https://pomodoro-tool-3ju.pages.dev/](https://pomodoro-tool-3ju.pages.dev/)
 
 ---
 

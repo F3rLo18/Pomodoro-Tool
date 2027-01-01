@@ -29,8 +29,12 @@ coverage
 
 # Local agent skills, database schema & external snippets
 .agents/
+.agent/
+.claude/
 GEMINI.md
 AGENTS.md
+CLAUDE.md
+Referencias*/
 skills-lock.json
 supabase/
 *.sql

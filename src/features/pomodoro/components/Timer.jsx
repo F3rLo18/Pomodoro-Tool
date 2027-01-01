@@ -60,6 +60,7 @@ export default function Timer({ zen = false, onOpenNotes }) {
   return (
     <section className="flex flex-col items-center gap-3.5">
       <nav
+        aria-label="Modos del temporizador"
         aria-hidden={zen}
         className={`glass flex flex-wrap justify-center gap-1 rounded-full !border-[2.5px] p-1 transition-all duration-500 ease-in-out sm:flex-nowrap ${hideInZen}`}
       >
