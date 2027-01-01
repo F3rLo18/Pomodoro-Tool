@@ -185,7 +185,10 @@ export default function YouTubePlayer() {
         </div>
       </div>
 
-      <div className="glass grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-3 lg:gap-y-2.5 lg:px-4 lg:py-3">
+      <div
+        data-tour="music"
+        className="glass grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-3 lg:gap-y-2.5 lg:px-4 lg:py-3"
+      >
         <div className="min-w-0 leading-tight lg:col-start-1 lg:row-start-1">
           <p className="truncate text-xs font-medium sm:text-sm">{current ? current.name : 'Sin estación'}</p>
           <p className="truncate text-[11px] text-slate-400 lg:text-xs" aria-live="polite">

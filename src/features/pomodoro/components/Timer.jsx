@@ -58,7 +58,7 @@ export default function Timer({ zen = false, onOpenNotes }) {
   const showAddBreakCircle = mode === 'break';
 
   return (
-    <section className="flex flex-col items-center gap-3.5">
+    <section data-tour="timer" className="flex flex-col items-center gap-3.5">
       <nav
         aria-label="Modos del temporizador"
         aria-hidden={zen}
@@ -201,6 +201,7 @@ export default function Timer({ zen = false, onOpenNotes }) {
           {onOpenNotes && (
             <button
               type="button"
+              data-tour="notes"
               tabIndex={zen ? -1 : 0}
               aria-hidden={zen}
               onClick={onOpenNotes}
