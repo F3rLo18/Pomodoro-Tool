@@ -1,0 +1,18 @@
+{
+  "name": "Pomodoro Tool",
+  "short_name": "Pomodoro",
+  "description": "Temporizador Pomodoro gratuito en español con música ambiental de YouTube, tareas, notas rápidas y modo concentración.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1c28",
+  "theme_color": "#1e1c28",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
