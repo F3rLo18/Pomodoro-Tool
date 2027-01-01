@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { YouTubePlayer } from '../features/music';
 import { BrainDumpModal } from '../features/notes';
+import { OnboardingTour, useOnboardingTour } from '../features/onboarding';
 import { CustomizationDrawer } from '../features/theme';
 import { useEscape } from '../shared/hooks/useEscape';
 import { Timer } from '../features/pomodoro';
@@ -14,8 +15,16 @@ export default function App() {
   const [zen, setZen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+  const tour = useOnboardingTour();
 
-  useEscape(useCallback(() => setZen(false), []), zen && !customizing);
+  useEscape(useCallback(() => setZen(false), []), zen && !customizing && !tour.isOpen);
+
+  const handleStartTour = useCallback(() => {
+    setZen(false);
+    setCustomizing(false);
+    setMobileNotesOpen(false);
+    tour.startTour();
+  }, [tour.startTour]);
 
   const shade = 'rgb(var(--primary-rgb) / var(--bg-overlay))';
 
@@ -32,7 +41,12 @@ export default function App() {
           zen ? 'opacity-100' : 'opacity-0'
         }`}
       />
-      <Header zen={zen} onToggleZen={() => setZen((v) => !v)} onCustomize={() => setCustomizing(true)} />
+      <Header
+        zen={zen}
+        onToggleZen={() => setZen((v) => !v)}
+        onCustomize={() => setCustomizing(true)}
+        onStartTour={handleStartTour}
+      />
       <main className="relative z-20 grid min-h-0 w-full flex-1 grid-cols-1 items-center gap-5 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         <div className="hidden lg:block lg:justify-self-start lg:pl-4">
           <BrainDumpModal hidden={zen} />
@@ -81,6 +95,7 @@ export default function App() {
         onClose={() => setMobileNotesOpen(false)}
       />
       <CustomizationDrawer open={customizing} onClose={() => setCustomizing(false)} />
+      <OnboardingTour tour={tour} />
     </div>
   );
 }

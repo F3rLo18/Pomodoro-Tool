@@ -25,7 +25,7 @@ export default function TaskPanel() {
   };
 
   return (
-    <aside className="glass w-full max-w-md overflow-hidden rounded-2xl p-4 text-sm lg:max-w-sm">
+    <aside data-tour="tasks" className="glass w-full max-w-md overflow-hidden rounded-2xl p-4 text-sm lg:max-w-sm">
       <header className="mb-2.5 flex items-center justify-between gap-2">
         <h2 className="font-semibold">Tareas de la sesión</h2>
         <span className="clock text-xs text-slate-400">

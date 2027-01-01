@@ -64,6 +64,7 @@ export default function BrainDumpModal({
 
   return (
     <div
+      data-tour="notes"
       aria-hidden={hidden}
       className={`relative transition-all duration-500 ease-in-out ${
         hidden

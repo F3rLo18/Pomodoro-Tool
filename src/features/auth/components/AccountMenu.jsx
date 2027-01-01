@@ -26,7 +26,7 @@ export default function AccountMenu() {
   const tabIndex = open && user ? 0 : -1;
 
   return (
-    <div className="relative">
+    <div data-tour="account" className="relative">
       <button
         ref={triggerRef}
         type="button"
